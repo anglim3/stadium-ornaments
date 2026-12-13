@@ -1,7 +1,7 @@
 # Guide for AI agents
 
 3D-printable ornaments for the 30 MLB ballparks, plus a static web page that puts a custom date on them.
-Live at https://stadium-ornaments.janglim.cloud (GitHub Pages, `main` branch, repository root).
+Live at https://stadium-ornaments.janglim.cloud (Cloudflare Workers Static Assets, deployed with `cf deploy .`).
 
 ## Layout
 
@@ -17,7 +17,7 @@ Live at https://stadium-ornaments.janglim.cloud (GitHub Pages, `main` branch, re
 | `web/teams.json` | The dropdown list |
 | `set-date`, `.tool/merge3mf.py` | Command-line route (Python 3 standard library and `solidcraft-cli`) |
 | `overview.png` | Preview of all 30, used in the README |
-| `CNAME`, `.nojekyll` | GitHub Pages settings. Keep both |
+| `cloudflare.config.ts`, `.assetsignore` | Cloudflare Workers Static Assets config and asset filter (`cf deploy .`) |
 
 ## Common tasks
 

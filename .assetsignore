@@ -1,0 +1,11 @@
+*
+!index.html
+!web/
+!web/**
+!*/
+!*/ornament.3mf
+!*/ornament-color.3mf
+.git/
+.tool/
+.cloudflare/
+obs/

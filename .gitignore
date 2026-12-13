@@ -5,3 +5,5 @@
 *.lock
 __pycache__/
 obs/
+.cloudflare/
+
