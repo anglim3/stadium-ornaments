@@ -9,6 +9,8 @@ from shapely.ops import unary_union
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE_COLOR = "#F2EFE9"
+# outlines too thin to print cleanly are widened outward: folder -> (color, millimeters)
+WIDEN = {"boston-red-sox-fenway-park": ("#FFFFFF", 0.15)}
 NAMES = dict(white="#ffffff", black="#000000")
 
 def rgb(h):
@@ -27,7 +29,8 @@ def palette(svg):
 def color_regions(path):
     """Logo as {hex: geometry}, y up, in pixels. Regions never overlap."""
     svg = open(path).read()
-    png = subprocess.run(["rsvg-convert", "-w", "1600", "--keep-aspect-ratio", path], capture_output=True, check=True).stdout
+    png = subprocess.run(["rsvg-convert", "-w", "4000", "--keep-aspect-ratio"], input=svg.replace("<svg ", '<svg shape-rendering="crispEdges" ', 1).encode(),
+                         capture_output=True, check=True).stdout
     img = cv2.imdecode(np.frombuffer(png, np.uint8), cv2.IMREAD_UNCHANGED)
     img = cv2.copyMakeBorder(img, 20, 20, 20, 20, cv2.BORDER_CONSTANT, value=(0, 0, 0, 0))
     solid = (img[:, :, 3] > 127).astype(np.uint8)
@@ -41,7 +44,7 @@ def color_regions(path):
     index = np.argmin([np.linalg.norm(px - c, axis=2) for c in colors], axis=0)
     # slivers too thin to print join the neighboring color
     ys, xs = np.nonzero(solid)
-    r = max(2, int(max(np.ptp(xs), np.ptp(ys)) / 16 * 0.14))
+    r = max(2, int(max(np.ptp(xs), np.ptp(ys)) / 16 * 0.04))
     kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
     cores = [cv2.morphologyEx(((index == i) & (solid > 0)).astype(np.uint8), cv2.MORPH_OPEN, kernel) for i in range(len(colors))]
     distance = [cv2.distanceTransform(1 - c, cv2.DIST_L2, 3) if c.any() else np.full(solid.shape, 1e9) for c in cores]
@@ -54,7 +57,7 @@ def color_regions(path):
         contours, _ = cv2.findContours(mask, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
         geo = Polygon()
         for c in contours:
-            c = cv2.approxPolyDP(c, 1.4, True)[:, 0, :]
+            c = cv2.approxPolyDP(c, 2.0, True)[:, 0, :]
             if len(c) > 2:
                 geo = geo.symmetric_difference(Polygon(c).buffer(0))
         geo = geo.difference(taken)
@@ -142,6 +145,10 @@ def build(folder):
     model = z.read("3D/3dmodel.model").decode()
     parts = {name: body for _, name, body in objects(model)}
     regions, size = place(color_regions(f"{folder}/logo.svg"), parts)
+    if os.path.basename(folder) in WIDEN:
+        color, extra = WIDEN[os.path.basename(folder)]
+        logo = unary_union(list(regions.values()))
+        regions[color] = regions[color].union(logo.buffer(extra).difference(logo))
     # rim, field and lettering use the darkest team color, so they share a filament with the logo
     trim = min(regions, key=lambda c: rgb(c) @ [0.3, 0.6, 0.1])
     if rgb(trim) @ [0.3, 0.6, 0.1] > 140:
