@@ -1,0 +1,7 @@
+Colorado Rockies - Coors Field
+
+Official distances (MLB Stats API, 2026), feet: LF 347, LCF 420, CF 415, RCF 424, RF 350
+Drawing measures (feet): LF line 348 (+1), CF 417 (+2), RF line 348 (-2)
+
+Outline: MLB Gameday field art, https://prod-gameday.mlbstatic.com/responsive-gameday-assets/1.3.0/images/fields/19.svg
+1 SVG unit = 1 m. Size 152.6 x 143.2. Home plate at (77.39, 128.45). 0.2359 mm per m gives 36 mm across.

@@ -1,0 +1,7 @@
+Texas Rangers - Globe Life Field
+
+Official distances (MLB Stats API, 2026), feet: LF 329, LCF 372, CF 407, RCF 374, RF 326
+Drawing measures (feet): LF line 328 (-1), CF 407 (+0), RF line 321 (-5)
+
+Outline: MLB Gameday field art, https://prod-gameday.mlbstatic.com/responsive-gameday-assets/1.3.0/images/fields/5325.svg
+1 SVG unit = 1 m. Size 140.5 x 136.9. Home plate at (71.25, 123.99). 0.2562 mm per m gives 36 mm across.

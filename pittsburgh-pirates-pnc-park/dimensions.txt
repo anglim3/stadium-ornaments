@@ -1,0 +1,7 @@
+Pittsburgh Pirates - PNC Park
+
+Official distances (MLB Stats API, 2026), feet: LF 325, LCF 410, CF 399, RCF 375, RF 320
+Drawing measures (feet): LF line 324 (-1), CF 399 (+0), RF line 320 (+0)
+
+Outline: MLB Gameday field art, https://prod-gameday.mlbstatic.com/responsive-gameday-assets/1.3.0/images/fields/31.svg
+1 SVG unit = 1 m. Size 140.8 x 139.0. Home plate at (70.15, 121.72). 0.2556 mm per m gives 36 mm across.

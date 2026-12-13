@@ -1,0 +1,7 @@
+Chicago White Sox - Rate Field
+
+Official distances (MLB Stats API, 2026), feet: LF 330, LCF 377, CF 400, RCF 372, RF 335
+Drawing measures (feet): LF line 329 (-1), CF 400 (+0), RF line 334 (-1)
+
+Outline: MLB Gameday field art, https://prod-gameday.mlbstatic.com/responsive-gameday-assets/1.3.0/images/fields/4.svg
+1 SVG unit = 1 m. Size 144.0 x 136.1. Home plate at (71.54, 121.87). 0.2499 mm per m gives 36 mm across.

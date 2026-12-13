@@ -1,0 +1,7 @@
+Washington Nationals - Nationals Park
+
+Official distances (MLB Stats API, 2026), feet: LF 336, LCF 377, CF 402, RCF 370, RF 335
+Drawing measures (feet): LF line 337 (+1), CF 402 (+0), RF line 334 (-1)
+
+Outline: MLB Gameday field art, https://prod-gameday.mlbstatic.com/responsive-gameday-assets/1.3.0/images/fields/3309.svg
+1 SVG unit = 1 m. Size 147.3 x 137.9. Home plate at (73.81, 123.92). 0.2445 mm per m gives 36 mm across.

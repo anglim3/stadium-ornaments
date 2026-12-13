@@ -1,0 +1,7 @@
+St. Louis Cardinals - Busch Stadium
+
+Official distances (MLB Stats API, 2026), feet: LF 336, LCF 375, CF 400, RCF 375, RF 335
+Drawing measures (feet): LF line 335 (-1), CF 400 (+0), RF line 333 (-2)
+
+Outline: MLB Gameday field art, https://prod-gameday.mlbstatic.com/responsive-gameday-assets/1.3.0/images/fields/2889.svg
+1 SVG unit = 1 m. Size 145.2 x 136.9. Home plate at (73.08, 121.80). 0.2479 mm per m gives 36 mm across.

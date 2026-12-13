@@ -1,0 +1,8 @@
+Detroit Tigers - Comerica Park
+
+Official distances (MLB Stats API, 2026), feet: LF 345, LCF 370, CF 420, RCF 365, RF 330
+Drawing measures (feet): LF line 345 (+0), CF 417 (-3), RF line 337 (+7)
+Adjusted: left corner moved 0.7 degrees so the foul line meets the outfield wall.
+
+Outline: MLB Gameday field art, https://prod-gameday.mlbstatic.com/responsive-gameday-assets/1.3.0/images/fields/2394.svg
+1 SVG unit = 1 m. Size 147.6 x 143.5. Home plate at (74.84, 127.07). 0.2440 mm per m gives 36 mm across.

@@ -1,0 +1,7 @@
+Minnesota Twins - Target Field
+
+Official distances (MLB Stats API, 2026), feet: LF 339, LCF 377, CF 404, RCF 367, RF 328
+Drawing measures (feet): LF line 339 (+0), CF 404 (+0), RF line 327 (-1)
+
+Outline: MLB Gameday field art, https://prod-gameday.mlbstatic.com/responsive-gameday-assets/1.3.0/images/fields/3312.svg
+1 SVG unit = 1 m. Size 145.9 x 137.5. Home plate at (74.03, 124.58). 0.2467 mm per m gives 36 mm across.

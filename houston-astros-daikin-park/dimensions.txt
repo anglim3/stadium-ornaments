@@ -1,0 +1,7 @@
+Houston Astros - Daikin Park
+
+Official distances (MLB Stats API, 2026), feet: LF 315, LCF 362, CF 409, RCF 373, RF 326
+Drawing measures (feet): LF line 315 (+0), CF 409 (+0), RF line 326 (+0)
+
+Outline: MLB Gameday field art, https://prod-gameday.mlbstatic.com/responsive-gameday-assets/1.3.0/images/fields/2392.svg
+1 SVG unit = 1 m. Size 140.7 x 138.5. Home plate at (69.49, 124.80). 0.2558 mm per m gives 36 mm across.

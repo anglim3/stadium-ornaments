@@ -1,0 +1,7 @@
+Miami Marlins - loanDepot park
+
+Official distances (MLB Stats API, 2026), feet: LF 344, LCF 386, CF 407, RCF 392, RF 335
+Drawing measures (feet): LF line 344 (+0), CF 397 (-10), RF line 334 (-1)
+
+Outline: MLB Gameday field art, https://prod-gameday.mlbstatic.com/responsive-gameday-assets/1.3.0/images/fields/4169.svg
+1 SVG unit = 1 m. Size 150.5 x 135.0. Home plate at (76.22, 121.94). 0.2391 mm per m gives 36 mm across.

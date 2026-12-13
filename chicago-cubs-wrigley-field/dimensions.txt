@@ -1,0 +1,8 @@
+Chicago Cubs - Wrigley Field
+
+Official distances (MLB Stats API, 2026), feet: LF 355, LCF 368, CF 400, RCF 368, RF 353
+Drawing measures (feet): LF line 350 (-5), CF 398 (-2), RF line 351 (-2)
+Adjusted: right corner moved 0.1 degrees so the foul line meets the outfield wall.
+
+Outline: MLB Gameday field art, https://prod-gameday.mlbstatic.com/responsive-gameday-assets/1.3.0/images/fields/17.svg
+1 SVG unit = 1 m. Size 152.4 x 138.2. Home plate at (76.30, 122.37). 0.2361 mm per m gives 36 mm across.

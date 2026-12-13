@@ -1,0 +1,7 @@
+Cleveland Guardians - Progressive Field
+
+Official distances (MLB Stats API, 2026), feet: LF 325, LCF 410, CF 405, RCF 375, RF 325
+Drawing measures (feet): LF line 325 (+0), CF 400 (-5), RF line 323 (-2)
+
+Outline: MLB Gameday field art, https://prod-gameday.mlbstatic.com/responsive-gameday-assets/1.3.0/images/fields/5.svg
+1 SVG unit = 1 m. Size 141.9 x 139.6. Home plate at (70.88, 124.36). 0.2537 mm per m gives 36 mm across.

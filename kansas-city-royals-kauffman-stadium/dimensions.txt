@@ -1,0 +1,9 @@
+Kansas City Royals - Kauffman Stadium
+
+Official distances (MLB Stats API, 2026), feet: LF 347, LCF 379, CF 410, RCF 379, RF 344
+Drawing measures (feet): LF line 344 (-3), CF 410 (+0), RF line 341 (-3)
+Adjusted: left corner moved 1.7 degrees so the foul line meets the outfield wall.
+Adjusted: right corner moved 1.1 degrees so the foul line meets the outfield wall.
+
+Outline: MLB Gameday field art, https://prod-gameday.mlbstatic.com/responsive-gameday-assets/1.3.0/images/fields/7.svg
+1 SVG unit = 1 m. Size 147.8 x 140.6. Home plate at (74.24, 124.99). 0.2435 mm per m gives 36 mm across.

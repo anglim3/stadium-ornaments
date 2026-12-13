@@ -1,0 +1,7 @@
+Cincinnati Reds - Great American Ball Park
+
+Official distances (MLB Stats API, 2026), feet: LF 328, LCF 379, CF 404, RCF 370, RF 325
+Drawing measures (feet): LF line 328 (+0), CF 404 (+0), RF line 324 (-1)
+
+Outline: MLB Gameday field art, https://prod-gameday.mlbstatic.com/responsive-gameday-assets/1.3.0/images/fields/2602.svg
+1 SVG unit = 1 m. Size 140.7 x 140.2. Home plate at (70.72, 123.29). 0.2558 mm per m gives 36 mm across.

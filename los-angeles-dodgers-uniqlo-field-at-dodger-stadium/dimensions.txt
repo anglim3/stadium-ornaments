@@ -1,0 +1,7 @@
+Los Angeles Dodgers - UNIQLO Field at Dodger Stadium
+
+Official distances (MLB Stats API, 2026), feet: LF 330, LCF 385, CF 395, RCF 385, RF 330
+Drawing measures (feet): LF line 327 (-3), CF 396 (+1), RF line 326 (-4)
+
+Outline: MLB Gameday field art, https://prod-gameday.mlbstatic.com/responsive-gameday-assets/1.3.0/images/fields/22.svg
+1 SVG unit = 1 m. Size 140.9 x 137.1. Home plate at (70.52, 120.63). 0.2555 mm per m gives 36 mm across.

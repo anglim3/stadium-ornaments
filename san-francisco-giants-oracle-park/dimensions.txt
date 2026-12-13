@@ -1,0 +1,7 @@
+San Francisco Giants - Oracle Park
+
+Official distances (MLB Stats API, 2026), feet: LF 339, LCF 399, CF 391, RCF 415, RF 309
+Drawing measures (feet): LF line 340 (+1), CF 391 (+0), RF line 304 (-5)
+
+Outline: MLB Gameday field art, https://prod-gameday.mlbstatic.com/responsive-gameday-assets/1.3.0/images/fields/2395.svg
+1 SVG unit = 1 m. Size 141.5 x 131.8. Home plate at (74.47, 119.31). 0.2543 mm per m gives 36 mm across.

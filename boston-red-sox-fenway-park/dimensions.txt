@@ -1,0 +1,8 @@
+Boston Red Sox - Fenway Park
+
+Official distances (MLB Stats API, 2026), feet: LF 310, LCF 390, CF 420, RCF 380, RF 302
+Drawing measures (feet): LF line 309 (-1), CF 389 (-31), RF line 300 (-2)
+Adjusted: left corner moved 0.1 degrees so the foul line meets the outfield wall.
+
+Outline: MLB Gameday field art, https://prod-gameday.mlbstatic.com/responsive-gameday-assets/1.3.0/images/fields/3.svg
+1 SVG unit = 1 m. Size 140.2 x 139.4. Home plate at (67.15, 124.87). 0.2567 mm per m gives 36 mm across.

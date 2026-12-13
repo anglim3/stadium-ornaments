@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MLB Stadium Ornaments</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 17px/1.5 system-ui, sans-serif; max-width: 34rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  h1 { font-size: 1.6rem; margin: 0 0 .25rem; }
+  label { display: block; font-weight: 600; margin: 1rem 0 .25rem; }
+  select, input, button { font: inherit; width: 100%; box-sizing: border-box; padding: .65rem; border-radius: .5rem; border: 1px solid #8888; }
+  button { margin-top: 1rem; background: #1d4ed8; color: #fff; border: 0; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  canvas { display: block; width: 100%; margin-top: 1rem; }
+  #message { min-height: 1.5em; color: #dc2626; }
+  small { display: block; margin-top: 2rem; opacity: .7; }
+</style>
+</head>
+<body>
+<h1>MLB Stadium Ornaments</h1>
+<p>Pick a ballpark, type your date and download a file that is ready to 3D print.</p>
+
+<label for="team">Ballpark</label>
+<select id="team"></select>
+<label for="date">Your date</label>
+<input id="date" maxlength="30" placeholder="7/4/27" autocomplete="off">
+<canvas id="preview" width="900" height="980" aria-label="Preview of the ornament"></canvas>
+<p id="message" role="status"></p>
+<button id="download" disabled>Download 3D print file (.3mf)</button>
+
+<small>Nothing you type leaves your device. Unofficial fan project, not affiliated with or endorsed by Major League
+Baseball or its clubs. <a href="https://github.com/anglim3/stadium-ornaments">Files and printing notes</a></small>
+
+<script type="module">
+import { dateMesh, makeFile, topFaces } from "./web/ornament.js";
+const $ = id => document.getElementById(id);
+const get = async url => { const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r; };
+let glyphs, template, parts, teams;
+const cache = new Map();
+
+function draw(mesh) {
+  const c = $("preview"), g = c.getContext("2d"), k = c.width / 84;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
+  g.setTransform(k, 0, 0, -k, c.width / 2, 48.5 * k);
+  const fill = (tris, colour) => {
+    g.beginPath();
+    for (const [a, b, d] of tris) { g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(d[0], d[1]); g.closePath(); }
+    g.fillStyle = g.strokeStyle = colour; g.lineWidth = 0.05; g.fill(); g.stroke();
+  };
+  for (const p of parts) fill(p.tris, p.name === "Base" ? "#e7e2d8" : "#14233f");
+  if (mesh) fill(mesh.T.map(t => t.map(i => mesh.V[i])).filter(t => t.every(v => v[2] > 4)), "#14233f");
+}
+
+function update() {
+  if (!parts) return;
+  const typed = $("date").value;
+  const made = dateMesh(glyphs, typed || "00/00/00");
+  draw(made.mesh);
+  $("message").textContent = typed && made.error ? made.error : "";
+  $("download").disabled = !typed.trim() || !made.mesh;
+}
+
+async function pick() {
+  const dir = $("team").value;
+  parts = null; $("download").disabled = true; $("message").textContent = "";
+  try {
+    if (!cache.has(dir)) {
+      const file = await (await get(`${dir}/ornament.3mf`)).arrayBuffer();
+      cache.set(dir, { file, parts: await topFaces(file) });
+    }
+    if (dir !== $("team").value) return; // another park was picked meanwhile
+    ({ file: template, parts } = cache.get(dir));
+    update();
+  } catch (e) { $("message").textContent = "Could not load that ballpark. Please try again."; console.error(e); }
+}
+
+$("download").onclick = async () => {
+  const made = dateMesh(glyphs, $("date").value);
+  if (!made.mesh) return;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(await makeFile(template, made.mesh));
+  a.download = `${$("team").value}-${made.text.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "date"}.3mf`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+};
+
+try {
+  [glyphs, teams] = await Promise.all(["web/glyphs.json", "web/teams.json"].map(async u => (await get(u)).json()));
+  for (const t of teams) $("team").add(new Option(`${t.team} – ${t.park}`, t.dir));
+  const wanted = location.hash.slice(1);
+  if (teams.some(t => t.dir === wanted)) $("team").value = wanted;
+  $("team").onchange = pick; $("date").oninput = update;
+  await pick();
+} catch (e) { $("message").textContent = "The page could not load. Please refresh."; console.error(e); }
+</script>
+</body>
+</html>

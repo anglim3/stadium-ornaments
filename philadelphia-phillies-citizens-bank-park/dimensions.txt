@@ -1,0 +1,7 @@
+Philadelphia Phillies - Citizens Bank Park
+
+Official distances (MLB Stats API, 2026), feet: LF 329, LCF 381, CF 401, RCF 398, RF 330
+Drawing measures (feet): LF line 329 (+0), CF 401 (+0), RF line 329 (-1)
+
+Outline: MLB Gameday field art, https://prod-gameday.mlbstatic.com/responsive-gameday-assets/1.3.0/images/fields/2681.svg
+1 SVG unit = 1 m. Size 141.9 x 136.9. Home plate at (70.96, 123.70). 0.2537 mm per m gives 36 mm across.

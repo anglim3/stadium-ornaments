@@ -1,0 +1,8 @@
+Toronto Blue Jays - Rogers Centre
+
+Official distances (MLB Stats API, 2026), feet: LF 328, LCF 375, CF 404, RCF 375, RF 328
+Drawing measures (feet): LF line 328 (+0), CF 401 (-3), RF line 329 (+1)
+Adjusted: left corner moved 0.1 degrees so the foul line meets the outfield wall.
+
+Outline: MLB Gameday field art, https://prod-gameday.mlbstatic.com/responsive-gameday-assets/1.3.0/images/fields/14.svg
+1 SVG unit = 1 m. Size 142.5 x 135.2. Home plate at (71.43, 122.16). 0.2527 mm per m gives 36 mm across.

@@ -1,0 +1,7 @@
+Arizona Diamondbacks - Chase Field
+
+Official distances (MLB Stats API, 2026), feet: LF 328, LCF 412, CF 407, RCF 414, RF 335
+Drawing measures (feet): LF line 330 (+2), CF 405 (-2), RF line 332 (-3)
+
+Outline: MLB Gameday field art, https://prod-gameday.mlbstatic.com/responsive-gameday-assets/1.3.0/images/fields/15.svg
+1 SVG unit = 1 m. Size 143.0 x 140.1. Home plate at (71.32, 124.07). 0.2517 mm per m gives 36 mm across.
