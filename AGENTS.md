@@ -1,0 +1,55 @@
+# Guide for AI agents
+
+3D-printable ornaments for the 30 MLB ballparks, plus a static web page that puts a custom date on them.
+Live at https://stadium-ornaments.janglim.cloud (GitHub Pages, `main` branch, repository root).
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `<team-park>/ornament.sc` | SolidCraft design (a zip holding `document.json`) |
+| `<team-park>/ornament.3mf` | Exported print file; the web page uses it as its template |
+| `<team-park>/dimensions.txt` | First line is `Team - Park`, then distances and the drawing's source |
+| `<team-park>/fence*.svg`, `logo.*` | Reference art, 1 SVG unit = 1 m. Not used to build the print files at run time |
+| `index.html`, `web/ornament.js` | The web page. Plain ES modules, no build step, no dependencies |
+| `web/glyphs.json` | Pre-triangulated letters: advance `a`, vertices `v`, triangles `t`, outline edges `e`, in capital heights |
+| `web/teams.json` | The dropdown list |
+| `set-date`, `.tool/merge3mf.py` | Command-line route (Python 3 standard library and `solidcraft-cli`) |
+| `overview.png` | Preview of all 30, used in the README |
+| `CNAME`, `.nojekyll` | GitHub Pages settings. Keep both |
+
+## Common tasks
+
+Run the page locally (it needs a server, not `file://`):
+
+    python3 -m http.server 8765
+
+Make dated files from the terminal:
+
+    python3 set-date <part-of-folder-name|all> "<date>"
+
+## Facts to keep true
+
+- Ornament: disc 80 mm across and 3 mm thick, hanging loop, rim; raised parts from z = 3 to 4.2.
+- Each 3MF is one assembly with parts named `Base`, `Rim`, `FieldFence`, `Infield`, `Logo`, `StadiumName`,
+  `VisitDate`. The web page replaces the mesh of the object named `VisitDate`, so keep that name.
+- The date sits on an arc of radius 33 mm centred at 270 degrees. Capital height is `min(5, 55 / total advance)` mm and
+  below 2.8 mm the text is rejected. `set-date` and `web/ornament.js` both apply this rule: change them together.
+- Extending either infield foul line must reach the outfield corner without touching the side wall. To arrange this,
+  some fence corners are turned outward from the real park's shape.
+- `ornament.3mf` carries the placeholder date `00/00/00`.
+- Dated files (`ornament-*.3mf`) are git-ignored.
+
+## Checking a change
+
+There is no test suite, and the script that generated the 30 designs from MLB's drawings is not in this repository.
+After changing geometry or the web page:
+
+- Export a file and confirm a slicer reports it as manifold (for example `orca-slicer --info file.3mf`).
+- In SolidCraft, run an interference check on the edited `ornament.sc`; it should report zero.
+- Open the page, pick a park, type a date and download the file.
+
+## Rights
+
+The original work is public domain (`LICENSE`). Team names, logos, ballpark names and field artwork belong to their
+owners. Keep the disclaimer at the bottom of `README.md`.
