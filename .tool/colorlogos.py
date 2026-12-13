@@ -11,17 +11,20 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE_COLOR = "#F2EFE9"
 # outlines too thin to print cleanly are widened outward: folder -> (color, millimeters)
 WIDEN = {"boston-red-sox-fenway-park": ("#FFFFFF", 0.15)}
-NAMES = dict(white="#ffffff", black="#000000")
 
 def rgb(h):
     h = h.lstrip("#")
     h = "".join(c * 2 for c in h) if len(h) == 3 else h
     return np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)])
 
-def palette(svg):
+def palette(px, mask):
+    """Exact colors present in the rendered logo, merging near-identical shades."""
+    p = px[mask]
+    packed = (p[:, 0] << 16) | (p[:, 1] << 8) | p[:, 2]
+    uniq, counts = np.unique(packed, return_counts=True)
     found = []
-    for value in re.findall(r'fill\s*[:=]\s*"?\s*(#[0-9a-fA-F]{3,6}|white|black)', svg):
-        c = rgb(NAMES.get(value, value))
+    for _, v in sorted(zip(counts, uniq), key=lambda x: -x[0]):
+        c = np.array([(v >> 16) & 255, (v >> 8) & 255, v & 255])
         if all(np.linalg.norm(c - o) > 45 for o in found):
             found.append(c)
     return found or [rgb("#000000")]
@@ -39,8 +42,9 @@ def color_regions(path):
     for i in range(1, n):
         if stat[i, 4] < 0.035 * stat[1:, 4].max():
             solid[lab == i] = 0
-    colors = palette(svg)
     px = img[:, :, 2::-1].astype(int)
+    opaque = (img[:, :, 3] == 255) & (solid > 0)
+    colors = palette(px, opaque if opaque.any() else (solid > 0))
     index = np.argmin([np.linalg.norm(px - c, axis=2) for c in colors], axis=0)
     # slivers too thin to print join the neighboring color
     ys, xs = np.nonzero(solid)
