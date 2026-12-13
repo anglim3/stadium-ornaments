@@ -11,8 +11,9 @@ the shape of the field, the team logo and a date of your choice: a first game, a
 
 1. Pick a ballpark.
 2. Type your date. The preview updates as you type.
-3. Press **Download 3D print file (.3mf)**.
-4. Open the file in your slicer and print it.
+3. Have a multi-color printer? Tick **Full-color logo**.
+4. Press **Download 3D print file (.3mf)**.
+5. Open the file in your slicer and print it.
 
 There is nothing to install, and what you type stays on your device. No 3D printer? Send the downloaded file to a
 friend or a print shop that has one.
@@ -28,6 +29,7 @@ Download this repository, open a terminal in its folder and run:
     python3 set-date yankees "7/4/27"
     python3 set-date all "7/4/27"      # all 30
     python3 set-date                   # asks you instead
+    python3 set-date --color yankees "7/4/27"   # full-color logo
 
 The new file is saved in the team's folder, for example
 `new-york-yankees-yankee-stadium/ornament-7-4-27.3mf`. Type any part of a folder name that matches only one team:
@@ -35,8 +37,14 @@ The new file is saved in the team's folder, for example
 
 ## Printing
 
-Each file is one object made of seven parts: `Base`, `Rim`, `FieldFence`, `Infield`, `Logo`, `StadiumName` and
-`VisitDate`. Give each part its own filament color in your slicer, or print it all in one.
+There are two versions of every ornament:
+
+- **`ornament.3mf`:** a single-color logo. Seven parts (`Base`, `Rim`, `FieldFence`, `Infield`, `Logo`,
+  `StadiumName`, `VisitDate`). Print it in one color, or give each part its own.
+- **`ornament-color.3mf`:** the logo in team colors, one part per color (named with its color code). For an AMS, MMU,
+  tool changer or other multi-color printer. It uses 2 to 6 filaments depending on the team; the base is filament 1 and
+  the rim, field and lettering share filament 2. Load your closest colors in that order, or reassign the parts in your
+  slicer.
 
 - Size: 80 mm across (87.5 mm including the loop), 4.2 mm thick
 - The raised details stand 1.2 mm above the disc, and the flat back goes on the bed
@@ -49,6 +57,7 @@ These designs have been checked in software but not yet test-printed.
 | File | What it is |
 |---|---|
 | `ornament.3mf` | Ready to slice |
+| `ornament-color.3mf` | Ready to slice, full-color logo |
 | `ornament.sc` | The editable SolidCraft design |
 | `fence.svg`, `fence-infield.svg` (and `.png`) | Flat drawings of the field |
 | `logo.svg`, `logo.png` | The team logo used as reference |
@@ -61,7 +70,7 @@ season). They are artwork, not survey data:
 
 - In many ornaments the outfield corners are turned slightly outward, by up to about 10 degrees, so the foul lines
   meet the outfield wall on a part this small.
-- Logos are simplified to a single color.
+- Logos in `ornament.3mf` are simplified to a single color.
 - The flat `.svg` drawings do not include the corner adjustment.
 
 ## License

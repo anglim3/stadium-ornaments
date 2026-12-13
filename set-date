@@ -4,8 +4,9 @@
   ./set-date                         asks for the stadium and the date
   ./set-date yankees "7/4/27"        one stadium
   ./set-date all "7/4/27"            every stadium
+  ./set-date --color yankees "7/4/27"  full-color logo, for multi-color printers
 """
-import os, re, subprocess, sys, tempfile
+import os, re, subprocess, sys, tempfile, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".tool")); sys.dont_write_bytecode = True
 from merge3mf import merge
@@ -19,8 +20,22 @@ def stadiums(word):
     if len(found) == 1: return found
     sys.exit(f"no stadium matches '{word}'" if not found else f"'{word}' matches several: " + ", ".join(found))
 
+def in_color(folder, dated, out):
+    """The full-color file, with the date part taken from the dated single-color export."""
+    date_part = r'(<object id="\d+" type="model" name="VisitDate"[^>]*>)(.*?)(</object>)'
+    with zipfile.ZipFile(dated) as z:
+        mesh = re.search(date_part, z.read("3D/3dmodel.model").decode(), re.S).group(2)
+    with zipfile.ZipFile(os.path.join(folder, "ornament-color.3mf")) as z, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as o:
+        for name in z.namelist():
+            data = z.read(name)
+            if name == "3D/3dmodel.model":
+                data = re.sub(date_part, lambda m: m.group(1) + mesh + m.group(3), data.decode(), flags=re.S).encode()
+            o.writestr(name, data)
+
 def main():
     args = sys.argv[1:]
+    color = "--color" in args
+    args = [a for a in args if a != "--color"]
     if args and args[0] in ("-h", "--help"): print(__doc__); return
     who = args[0] if args else input("Stadium (team, park or 'all'): ")
     date = (" ".join(args[1:]) or input("Date: ")).strip().replace("'", "\u2019")
@@ -31,14 +46,19 @@ def main():
     if height < 2.8: sys.exit("that is too long to print legibly; shorten it (about 24 characters fit)")
     slug = re.sub(r"[^A-Za-z0-9]+", "-", date).strip("-") or "date"
     for n in stadiums(who):
-        out = os.path.join(HERE, n, f"ornament-{slug}.3mf")
+        out = os.path.join(HERE, n, f"ornament-{slug}{'-color' if color else ''}.3mf")
         with tempfile.TemporaryDirectory() as tmp:
             raw = os.path.join(tmp, "raw.3mf")
             run = subprocess.run(["solidcraft-cli", "run", "--in", os.path.join(HERE, n, "ornament.sc"),
                                   "--param", f"VisitDate='{date}'", "--param", f"DateHeight={height} mm", "--out", raw],
                                  capture_output=True, text=True)
             if run.returncode: sys.exit(f"{n} failed:\n{run.stderr[-800:]}")
-            merge(raw, out)
+            if color:
+                dated = os.path.join(tmp, "dated.3mf")
+                merge(raw, dated)
+                in_color(os.path.join(HERE, n), dated, out)
+            else:
+                merge(raw, out)
         print(out)
 
 main()

@@ -12,6 +12,8 @@
   select, input, button { font: inherit; width: 100%; box-sizing: border-box; padding: .65rem; border-radius: .5rem; border: 1px solid #8888; }
   button { margin-top: 1rem; background: #1d4ed8; color: #fff; border: 0; font-weight: 600; cursor: pointer; }
   button:disabled { opacity: .5; cursor: default; }
+  label.check { display: flex; gap: .6rem; align-items: center; font-weight: 400; cursor: pointer; }
+  label.check input { width: 1.2rem; height: 1.2rem; flex: none; }
   canvas { display: block; width: 100%; margin-top: 1rem; }
   #message { min-height: 1.5em; color: #dc2626; }
   small { display: block; margin-top: 2rem; opacity: .7; }
@@ -25,6 +27,7 @@
 <select id="team"></select>
 <label for="date">Your date</label>
 <input id="date" maxlength="30" placeholder="7/4/27" autocomplete="off">
+<label class="check"><input id="color" type="checkbox"> Full-color logo (for multi-color printers)</label>
 <canvas id="preview" width="900" height="980" aria-label="Preview of the ornament"></canvas>
 <p id="message" role="status"></p>
 <button id="download" disabled>Download 3D print file (.3mf)</button>
@@ -48,8 +51,9 @@ function draw(mesh) {
     for (const [a, b, d] of tris) { g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(d[0], d[1]); g.closePath(); }
     g.fillStyle = g.strokeStyle = color; g.lineWidth = 0.05; g.fill(); g.stroke();
   };
-  for (const p of parts) fill(p.tris, p.name === "Base" ? "#e7e2d8" : "#14233f");
-  if (mesh) fill(mesh.T.map(t => t.map(i => mesh.V[i])).filter(t => t.every(v => v[2] > 4)), "#14233f");
+  for (const p of parts) fill(p.tris, p.color || (p.name === "Base" ? "#e7e2d8" : "#14233f"));
+  const trim = parts.find(p => p.name === "Rim")?.color || "#14233f";
+  if (mesh) fill(mesh.T.map(t => t.map(i => mesh.V[i])).filter(t => t.every(v => v[2] > 4)), trim);
 }
 
 function update() {
@@ -62,15 +66,15 @@ function update() {
 }
 
 async function pick() {
-  const dir = $("team").value;
+  const dir = $("team").value, path = `${dir}/ornament${$("color").checked ? "-color" : ""}.3mf`;
   parts = null; $("download").disabled = true; $("message").textContent = "";
   try {
-    if (!cache.has(dir)) {
-      const file = await (await get(`${dir}/ornament.3mf`)).arrayBuffer();
-      cache.set(dir, { file, parts: await topFaces(file) });
+    if (!cache.has(path)) {
+      const file = await (await get(path)).arrayBuffer();
+      cache.set(path, { file, parts: await topFaces(file) });
     }
-    if (dir !== $("team").value) return; // another park was picked meanwhile
-    ({ file: template, parts } = cache.get(dir));
+    if (dir !== $("team").value || path.endsWith("-color.3mf") !== $("color").checked) return; // changed meanwhile
+    ({ file: template, parts } = cache.get(path));
     update();
   } catch (e) { $("message").textContent = "Could not load that ballpark. Please try again."; console.error(e); }
 }
@@ -80,7 +84,7 @@ $("download").onclick = async () => {
   if (!made.mesh) return;
   const a = document.createElement("a");
   a.href = URL.createObjectURL(await makeFile(template, made.mesh));
-  a.download = `${$("team").value}-${made.text.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "date"}.3mf`;
+  a.download = `${$("team").value}-${made.text.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "date"}${$("color").checked ? "-color" : ""}.3mf`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 };
@@ -90,7 +94,7 @@ try {
   for (const t of teams) $("team").add(new Option(`${t.team} – ${t.park}`, t.dir));
   const wanted = location.hash.slice(1);
   if (teams.some(t => t.dir === wanted)) $("team").value = wanted;
-  $("team").onchange = pick; $("date").oninput = update;
+  $("team").onchange = $("color").onchange = pick; $("date").oninput = update;
   await pick();
 } catch (e) { $("message").textContent = "The page could not load. Please refresh."; console.error(e); }
 </script>

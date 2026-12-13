@@ -97,16 +97,18 @@ export async function makeFile(template, mesh) {
   return zip(files);
 }
 
-// Top-view triangles of every part except the date, for the preview.
+// Top-view triangles of every part except the date, for the preview. color is set only in full-color files.
 export async function topFaces(template) {
   const model = dec.decode((await unzip(template)).get("3D/3dmodel.model")), parts = [];
-  for (const [, name, body] of model.matchAll(/<object id="\d+" type="model" name="([^"]+)"[^>]*>([\s\S]*?)<\/object>/g)) {
+  const colors = [...model.matchAll(/<base name="[^"]*" displaycolor="([^"]+)"/g)].map(m => m[1]);
+  for (const [, name, attributes, body] of model.matchAll(/<object id="\d+" type="model" name="([^"]+)"([^>]*)>([\s\S]*?)<\/object>/g)) {
     if (name === "VisitDate" || !body.includes("<mesh")) continue;
     const V = [...body.matchAll(/<vertex x="([^"]+)" y="([^"]+)" z="([^"]+)"/g)].map(m => [+m[1], +m[2], +m[3]]);
     const top = Math.max(...V.map(v => v[2]));
     const tris = [...body.matchAll(/<triangle v1="(\d+)" v2="(\d+)" v3="(\d+)"/g)].map(m => [V[m[1]], V[m[2]], V[m[3]]])
       .filter(t => t.every(v => Math.abs(v[2] - top) < 1e-3));
-    parts.push({ name, tris });
+    const index = attributes.match(/pindex="(\d+)"/);
+    parts.push({ name, tris, color: index && colors[index[1]] });
   }
   return parts;
 }

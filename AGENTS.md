@@ -8,6 +8,7 @@ Live at https://stadium-ornaments.janglim.cloud (GitHub Pages, `main` branch, re
 | Path | What it is |
 |---|---|
 | `<team-park>/ornament.sc` | SolidCraft design (a zip holding `document.json`) |
+| `<team-park>/ornament-color.3mf` | Full-color version, built from `ornament.3mf` and `logo.svg` by `.tool/colorlogos.py` |
 | `<team-park>/ornament.3mf` | Exported print file; the web page uses it as its template |
 | `<team-park>/dimensions.txt` | First line is `Team - Park`, then distances and the drawing's source |
 | `<team-park>/fence*.svg`, `logo.*` | Reference art, 1 SVG unit = 1 m. Not used to build the print files at run time |
@@ -27,6 +28,11 @@ Run the page locally (it needs a server, not `file://`):
 Make dated files from the terminal:
 
     python3 set-date <part-of-folder-name|all> "<date>"
+
+After changing any `ornament.3mf` or `logo.svg`, rebuild the color files (needs `rsvg-convert`, numpy,
+opencv-python-headless, shapely, mapbox-earcut):
+
+    python3 .tool/colorlogos.py [folder-name ...]
 
 ## Facts to keep true
 
