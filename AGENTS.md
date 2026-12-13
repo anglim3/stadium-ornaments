@@ -33,7 +33,7 @@ Make dated files from the terminal:
 - Ornament: disc 80 mm across and 3 mm thick, hanging loop, rim; raised parts from z = 3 to 4.2.
 - Each 3MF is one assembly with parts named `Base`, `Rim`, `FieldFence`, `Infield`, `Logo`, `StadiumName`,
   `VisitDate`. The web page replaces the mesh of the object named `VisitDate`, so keep that name.
-- The date sits on an arc of radius 33 mm centred at 270 degrees. Capital height is `min(5, 55 / total advance)` mm and
+- The date sits on an arc of radius 33 mm centered at 270 degrees. Capital height is `min(5, 55 / total advance)` mm and
   below 2.8 mm the text is rejected. `set-date` and `web/ornament.js` both apply this rule: change them together.
 - Extending either infield foul line must reach the outfield corner without touching the side wall. To arrange this,
   some fence corners are turned outward from the real park's shape.

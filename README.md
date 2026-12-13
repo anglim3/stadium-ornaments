@@ -36,7 +36,7 @@ The new file is saved in the team's folder, for example
 ## Printing
 
 Each file is one object made of seven parts: `Base`, `Rim`, `FieldFence`, `Infield`, `Logo`, `StadiumName` and
-`VisitDate`. Give each part its own filament colour in your slicer, or print it all in one.
+`VisitDate`. Give each part its own filament color in your slicer, or print it all in one.
 
 - Size: 80 mm across (87.5 mm including the loop), 4.2 mm thick
 - The raised details stand 1.2 mm above the disc, and the flat back goes on the bed
@@ -61,7 +61,7 @@ season). They are artwork, not survey data:
 
 - In many ornaments the outfield corners are turned slightly outward, by up to about 10 degrees, so the foul lines
   meet the outfield wall on a part this small.
-- Logos are simplified to a single colour.
+- Logos are simplified to a single color.
 - The flat `.svg` drawings do not include the corner adjustment.
 
 ## License

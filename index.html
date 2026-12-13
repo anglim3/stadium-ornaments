@@ -43,10 +43,10 @@ function draw(mesh) {
   const c = $("preview"), g = c.getContext("2d"), k = c.width / 84;
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
   g.setTransform(k, 0, 0, -k, c.width / 2, 48.5 * k);
-  const fill = (tris, colour) => {
+  const fill = (tris, color) => {
     g.beginPath();
     for (const [a, b, d] of tris) { g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(d[0], d[1]); g.closePath(); }
-    g.fillStyle = g.strokeStyle = colour; g.lineWidth = 0.05; g.fill(); g.stroke();
+    g.fillStyle = g.strokeStyle = color; g.lineWidth = 0.05; g.fill(); g.stroke();
   };
   for (const p of parts) fill(p.tris, p.name === "Base" ? "#e7e2d8" : "#14233f");
   if (mesh) fill(mesh.T.map(t => t.map(i => mesh.V[i])).filter(t => t.every(v => v[2] > 4)), "#14233f");
