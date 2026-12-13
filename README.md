@@ -7,7 +7,7 @@ the shape of the field, the team logo and a date of your choice: a first game, a
 
 ## Make yours
 
-**[Open the ornament maker](https://anglim3.github.io/stadium-ornaments/)**, on a phone or a computer.
+**[Open the ornament maker](https://stadium-ornaments.janglim.cloud/)**, on a phone or a computer.
 
 1. Pick a ballpark.
 2. Type your date. The preview updates as you type.
