@@ -5,6 +5,8 @@ the shape of the field, the team logo and a date of your choice: a first game, a
 
 ![All 30 ornaments](overview.png)
 
+*Shown with the full-color logos. A single-color version of each is included too.*
+
 ## Make yours
 
 **[Open the ornament maker](https://stadium-ornaments.janglim.cloud/)**, on a phone or a computer.
