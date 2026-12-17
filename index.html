@@ -15,6 +15,10 @@
   button:disabled { opacity: .5; cursor: default; }
   label.check { display: flex; gap: .6rem; align-items: center; font-weight: 400; cursor: pointer; }
   label.check input { width: 1.2rem; height: 1.2rem; flex: none; }
+  .toggle { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .toggle button { margin-top: 0; background: transparent; color: inherit; border: 1px solid #8888; font-weight: 500; }
+  .toggle button[aria-pressed="true"] { background: #1d4ed8; color: #fff; border-color: #1d4ed8; font-weight: 600; }
+  #mode-note { margin: .35rem 0 0; font-size: .9rem; opacity: .75; }
   canvas { display: block; width: 100%; margin-top: 1rem; }
   #message { min-height: 1.5em; color: #dc2626; }
   small { display: block; margin-top: 2rem; opacity: .7; }
@@ -28,6 +32,12 @@
 <select id="team"></select>
 <label for="date">Your date</label>
 <input id="date" maxlength="30" placeholder="7/4/27" autocomplete="off">
+<label>Print style</label>
+<div class="toggle" role="group" aria-label="Print style">
+  <button id="face-up" type="button" aria-pressed="true">Face up (raised)</button>
+  <button id="face-down" type="button" aria-pressed="false">Face down (flush)</button>
+</div>
+<p id="mode-note">Raised details on top, flat back on the build plate (4.2 mm thick).</p>
 <label class="check"><input id="color" type="checkbox"> Full-color logo (for multi-color printers)</label>
 <canvas id="preview" width="900" height="980" aria-label="Preview of the ornament"></canvas>
 <p id="message" role="status"></p>
@@ -37,13 +47,17 @@
 Baseball or its clubs. <a href="https://github.com/anglim3/stadium-ornaments">Files and printing notes</a></small>
 
 <script type="module">
-import { dateMesh, makeFile, topFaces } from "./web/ornament.js";
+import { dateMesh, flushDateMesh, makeFile, topFaces } from "./web/ornament.js";
 const $ = id => document.getElementById(id);
 const get = async url => { const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r; };
-let glyphs, template, parts, teams;
+let glyphs, template, parts, teams, flush = false;
 const cache = new Map();
 
-function draw(mesh) {
+function templatePath(dir, color, isFlush) {
+  return isFlush ? `${dir}/ornament-flush-color.3mf` : `${dir}/ornament${color ? "-color" : ""}.3mf`;
+}
+
+function draw(made) {
   const c = $("preview"), g = c.getContext("2d"), k = c.width / 84;
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
   g.setTransform(k, 0, 0, -k, c.width / 2, 48.5 * k);
@@ -54,38 +68,62 @@ function draw(mesh) {
   };
   for (const p of parts) fill(p.tris, p.color || (p.name === "Base" ? "#e7e2d8" : "#14233f"));
   const trim = parts.find(p => p.name === "Rim")?.color || "#14233f";
-  if (mesh) fill(mesh.T.map(t => t.map(i => mesh.V[i])).filter(t => t.every(v => v[2] > 4)), trim);
+  if (made?.mesh) {
+    const tris = made.mesh.T.map(t => t.map(i => made.mesh.V[i]));
+    const face = flush
+      ? tris.filter(t => t.every(v => v[2] < 1e-3)).map(t => t.map(v => [-v[0], v[1], v[2]]))
+      : tris.filter(t => t.every(v => v[2] > 4));
+    fill(face, trim);
+  }
+}
+
+function makeDate(raw) {
+  return flush ? flushDateMesh(glyphs, raw) : dateMesh(glyphs, raw);
 }
 
 function update() {
   if (!parts) return;
   const typed = $("date").value;
-  const made = dateMesh(glyphs, typed || "00/00/00");
-  draw(made.mesh);
+  const made = makeDate(typed || "00/00/00");
+  draw(made);
   $("message").textContent = typed && made.error ? made.error : "";
   $("download").disabled = !typed.trim() || !made.mesh;
 }
 
+function setFlush(next) {
+  if (flush === next) return;
+  flush = next;
+  $("face-up").setAttribute("aria-pressed", String(!flush));
+  $("face-down").setAttribute("aria-pressed", String(flush));
+  $("mode-note").textContent = flush
+    ? "Artwork inlaid flush on the build plate (0.8 mm deep, mirrored), flat solid back (3.0 mm thick)."
+    : "Raised details on top, flat back on the build plate (4.2 mm thick).";
+  if (flush) $("color").checked = true;
+  $("color").disabled = flush;
+  pick();
+}
+
 async function pick() {
-  const dir = $("team").value, path = `${dir}/ornament${$("color").checked ? "-color" : ""}.3mf`;
+  const dir = $("team").value, isFlush = flush, path = templatePath(dir, $("color").checked, isFlush);
   parts = null; $("download").disabled = true; $("message").textContent = "";
   try {
     if (!cache.has(path)) {
       const file = await (await get(path)).arrayBuffer();
-      cache.set(path, { file, parts: await topFaces(file) });
+      cache.set(path, { file, parts: await topFaces(file, isFlush) });
     }
-    if (dir !== $("team").value || path.endsWith("-color.3mf") !== $("color").checked) return; // changed meanwhile
+    if (path !== templatePath($("team").value, $("color").checked, flush)) return;
     ({ file: template, parts } = cache.get(path));
     update();
   } catch (e) { $("message").textContent = "Could not load that ballpark. Please try again."; console.error(e); }
 }
 
 $("download").onclick = async () => {
-  const made = dateMesh(glyphs, $("date").value);
+  const made = makeDate($("date").value);
   if (!made.mesh) return;
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(await makeFile(template, made.mesh));
-  a.download = `${$("team").value}-${made.text.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "date"}${$("color").checked ? "-color" : ""}.3mf`;
+  a.href = URL.createObjectURL(await makeFile(template, made));
+  const suffix = flush ? "-flush-color" : ($("color").checked ? "-color" : "");
+  a.download = `${$("team").value}-${made.text.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "date"}${suffix}.3mf`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 };
@@ -96,6 +134,8 @@ try {
   const wanted = location.hash.slice(1);
   if (teams.some(t => t.dir === wanted)) $("team").value = wanted;
   $("team").onchange = $("color").onchange = pick; $("date").oninput = update;
+  $("face-up").onclick = () => setFlush(false);
+  $("face-down").onclick = () => setFlush(true);
   await pick();
 } catch (e) { $("message").textContent = "The page could not load. Please refresh."; console.error(e); }
 </script>

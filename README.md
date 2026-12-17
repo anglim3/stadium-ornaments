@@ -13,7 +13,7 @@ the shape of the field, the team logo and a date of your choice: a first game, a
 
 1. Pick a ballpark.
 2. Type your date. The preview updates as you type.
-3. Have a multi-color printer? Tick **Full-color logo**.
+3. Choose **Face up (raised)** or **Face down (flush)** (recommended for multi-color printers; for face up, tick **Full-color logo** for team colors).
 4. Press **Download 3D print file (.3mf)**.
 5. Open the file in your slicer and print it.
 
@@ -31,7 +31,8 @@ Download this repository, open a terminal in its folder and run:
     python3 set-date yankee-stadium "7/4/27"
     python3 set-date all "7/4/27"               # all 31
     python3 set-date                            # asks you instead
-    python3 set-date --color yankee-stadium "7/4/27"   # full-color logo
+    python3 set-date --color yankee-stadium "7/4/27"   # full-color logo, raised
+    python3 set-date --flush yankee-stadium "7/4/27"   # full-color logo, flush face-down (flat back)
 
 The new file is saved in the team's folder, for example
 `new-york-yankees-yankee-stadium/ornament-7-4-27.3mf`. Type any part of a folder name that matches only one ballpark:
@@ -39,7 +40,7 @@ The new file is saved in the team's folder, for example
 
 ## Printing
 
-There are two versions of every ornament:
+There are three versions of every ornament:
 
 - **`ornament.3mf`:** a single-color logo. Seven parts (`Base`, `Rim`, `FieldFence`, `Infield`, `Logo`,
   `StadiumName`, `VisitDate`). Print it in one color, or give each part its own.
@@ -47,9 +48,12 @@ There are two versions of every ornament:
   tool changer or other multi-color printer. It uses 2 to 6 filaments depending on the team; the base is filament 1 and
   the rim, field and lettering share filament 2. Load your closest colors in that order, or reassign the parts in your
   slicer.
+- **`ornament-flush-color.3mf`:** face-down flush multi-color alternate. The rim, field, logo, stadium name and date are
+  inlaid flush into the bottom face (`z = 0` to `0.8 mm`, mirrored so they read right-side-up when flipped over) with a
+  completely flat solid back on top (`3.0 mm` total thickness).
 
-- Size: 80 mm across (87.5 mm including the loop), 4.2 mm thick, with raised details standing 1.2 mm above the disc
-- **Recommended orientation:** print face down (flip the ornament 180° in your slicer so the front faces the build plate)
+- Size: 80 mm across (87.5 mm including the loop), 4.2 mm thick (raised, 1.2 mm details) or 3.0 mm thick (flush, 0.8 mm inlay)
+- **Recommended orientation:** print the flush face-down version (`ornament-flush-color.3mf`) so the front prints flush on the build plate with a flat solid back (already oriented face down—no need to flip in your slicer)
 - Some logos and lettering are fine detail: check the slicer preview before printing
 
 These designs have been checked in software but not yet test-printed.
@@ -59,7 +63,8 @@ These designs have been checked in software but not yet test-printed.
 | File | What it is |
 |---|---|
 | `ornament.3mf` | Ready to slice |
-| `ornament-color.3mf` | Ready to slice, full-color logo |
+| `ornament-color.3mf` | Ready to slice, full-color logo (raised) |
+| `ornament-flush-color.3mf` | Ready to slice, full-color flush face-down (flat back) |
 | `ornament.sc` | The editable SolidCraft design |
 | `fence.svg`, `fence-infield.svg` (and `.png`) | Flat drawings of the field |
 | `logo.svg`, `logo.png` | The team logo used as reference |

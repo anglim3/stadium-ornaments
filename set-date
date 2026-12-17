@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Put your own date on a stadium ornament and write a 3MF for the slicer.
 
-  ./set-date                         asks for the stadium and the date
-  ./set-date yankees "7/4/27"        one stadium
-  ./set-date all "7/4/27"            every stadium
-  ./set-date --color yankees "7/4/27"  full-color logo, for multi-color printers
+  ./set-date                              asks for the stadium and the date
+  ./set-date yankees "7/4/27"             one stadium
+  ./set-date all "7/4/27"                 every stadium
+  ./set-date --color yankees "7/4/27"     full-color logo, raised
+  ./set-date --flush yankees "7/4/27"     full-color logo, flush face-down (flat back)
 """
-import os, re, subprocess, sys, tempfile, zipfile
+import json, os, re, subprocess, sys, tempfile, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".tool")); sys.dont_write_bytecode = True
 from merge3mf import merge
+from flushdate import apply_flush_date
 WIDTHS = {' ': 0.4038, '!': 0.484, '"': 0.6891, '#': 0.8084, '$': 0.8084, '%': 1.2924, '&': 1.0497, '(': 0.484, ')': 0.484, '*': 0.5656, '+': 0.8488, ',': 0.4038, '-': 0.484, '.': 0.4038, '/': 0.4038, '0': 0.8084, '1': 0.8084, '2': 0.8084, '3': 0.8084, '4': 0.8084, '5': 0.8084, '6': 0.8084, '7': 0.8084, '8': 0.8084, '9': 0.8084, ':': 0.484, ';': 0.484, '<': 0.8488, '=': 0.8488, '>': 0.8488, '?': 0.8879, '@': 1.4173, 'A': 1.0497, 'B': 1.0497, 'C': 1.0497, 'D': 1.0497, 'E': 0.9695, 'F': 0.8879, 'G': 1.1306, 'H': 1.0497, 'I': 0.4038, 'J': 0.8084, 'K': 1.0497, 'L': 0.8879, 'M': 1.2108, 'N': 1.0497, 'O': 1.1306, 'P': 0.9695, 'Q': 1.1306, 'R': 1.0497, 'S': 0.9695, 'T': 0.8879, 'U': 1.0497, 'V': 0.9695, 'W': 1.3719, 'X': 0.9695, 'Y': 0.9695, 'Z': 0.8879, '[': 0.484, '\\': 0.4038, ']': 0.484, '^': 0.8488, '_': 0.8084, '`': 0.484, 'a': 0.8084, 'b': 0.8879, 'c': 0.8084, 'd': 0.8879, 'e': 0.8084, 'f': 0.484, 'g': 0.8879, 'h': 0.8879, 'i': 0.4038, 'j': 0.4038, 'k': 0.8084, 'l': 0.4038, 'm': 1.2924, 'n': 0.8879, 'o': 0.8879, 'p': 0.8879, 'q': 0.8879, 'r': 0.5656, 's': 0.8084, 't': 0.484, 'u': 0.8879, 'v': 0.8084, 'w': 1.1306, 'x': 0.8084, 'y': 0.8084, 'z': 0.7268, '{': 0.5656, '|': 0.4067, '}': 0.5656, '~': 0.8488, '’': 0.4038}
 
 def stadiums(word):
@@ -35,16 +37,28 @@ def in_color(folder, dated, out):
 def main():
     args = sys.argv[1:]
     color = "--color" in args
-    args = [a for a in args if a != "--color"]
+    flush = "--flush" in args
+    args = [a for a in args if a not in ("--color", "--flush")]
     if args and args[0] in ("-h", "--help"): print(__doc__); return
     who = args[0] if args else input("Stadium (team, park or 'all'): ")
     date = (" ".join(args[1:]) or input("Date: ")).strip().replace("'", "\u2019")
     bad = [c for c in date if c not in WIDTHS]
     if not date or bad: sys.exit("type a date using plain keyboard characters")
+    slug = re.sub(r"[^A-Za-z0-9]+", "-", date).strip("-") or "date"
+    if flush:
+        glyphs = json.load(open(os.path.join(HERE, "web", "glyphs.json")))
+        for n in stadiums(who):
+            tpl = os.path.join(HERE, n, "ornament-flush-color.3mf")
+            out = os.path.join(HERE, n, f"ornament-{slug}-flush-color.3mf")
+            try:
+                apply_flush_date(tpl, glyphs, date, out)
+            except ValueError as e:
+                sys.exit(str(e))
+            print(out)
+        return
     # capital height 5 mm, smaller only when a long date would not fit on the arc
     height = min(5.0, round(55.0 / sum(WIDTHS[c] for c in date), 2))
     if height < 2.8: sys.exit("that is too long to print legibly; shorten it (about 24 characters fit)")
-    slug = re.sub(r"[^A-Za-z0-9]+", "-", date).strip("-") or "date"
     for n in stadiums(who):
         out = os.path.join(HERE, n, f"ornament-{slug}{'-color' if color else ''}.3mf")
         with tempfile.TemporaryDirectory() as tmp:
