@@ -1,0 +1,39 @@
+name: Suggest a stadium
+description: Ask for a new stadium to be added to the ornament maker.
+title: "Stadium suggestion: "
+labels: ["stadium suggestion"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. Fill in what you know; only the stadium name is required.
+        Keep in mind that the field drawings come from MLB's Gameday artwork, so parks without one may take longer.
+  - type: input
+    id: stadium
+    attributes:
+      label: Stadium name
+      placeholder: George M. Steinbrenner Field
+    validations:
+      required: true
+  - type: input
+    id: team
+    attributes:
+      label: Team or league
+      description: The team that plays there, and the league if it is not MLB (minor league, college, spring training, a retired park).
+      placeholder: New York Yankees (spring training)
+  - type: input
+    id: location
+    attributes:
+      label: City and state or country
+      placeholder: Tampa, Florida
+  - type: textarea
+    id: why
+    attributes:
+      label: Why this stadium?
+      description: Optional. A first game, a hometown park, a gift idea, anything you like.
+  - type: input
+    id: reference
+    attributes:
+      label: Link to a field drawing or distances
+      description: Optional. A page with the outfield distances or a diagram of the field helps a lot.
+      placeholder: https://

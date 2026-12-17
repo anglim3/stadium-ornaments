@@ -22,6 +22,7 @@
   canvas { display: block; width: 100%; margin-top: 1rem; }
   #message { min-height: 1.5em; color: #dc2626; }
   small { display: block; margin-top: 2rem; opacity: .7; }
+  .suggest { margin: .4rem 0 0; font-size: .9rem; }
 </style>
 </head>
 <body>
@@ -30,6 +31,7 @@
 
 <label for="team">Ballpark</label>
 <select id="team"></select>
+<p class="suggest">Missing a ballpark? <a href="https://github.com/anglim3/stadium-ornaments/issues/new?template=stadium-suggestion.yml" target="_blank" rel="noopener">Suggest a stadium</a> (opens GitHub).</p>
 <label for="date">Your date</label>
 <input id="date" maxlength="30" placeholder="7/4/27" autocomplete="off">
 <label>Print style</label>
