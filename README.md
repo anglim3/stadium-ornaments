@@ -1,9 +1,9 @@
 # MLB Stadium Ornaments
 
-3D-printable ornaments for all 30 MLB ballparks. Each one is an 80 mm disc with a hanging loop, the stadium name,
+3D-printable ornaments for all 30 MLB ballparks, plus George M. Steinbrenner Field. Each one is an 80 mm disc with a hanging loop, the stadium name,
 the shape of the field, the team logo and a date of your choice: a first game, a wedding, a trip to remember.
 
-![All 30 ornaments](overview.png)
+![All 31 ornaments](overview.png)
 
 *Shown with the full-color logos. A single-color version of each is included too.*
 
@@ -22,20 +22,20 @@ friend or a print shop that has one.
 
 ## Optional: make files from a terminal
 
-Useful for making one date for all 30 teams at once. It needs [Python 3](https://www.python.org/downloads/) and
+Useful for making one date for all 31 ballparks at once. It needs [Python 3](https://www.python.org/downloads/) and
 [SolidCraft](https://github.com/tangency-labs/solidcraft), a free, open-source CAD app, with `solidcraft-cli` on your
 `PATH`. Tested on Linux with SolidCraft 0.63.0, not on macOS or Windows.
 
 Download this repository, open a terminal in its folder and run:
 
-    python3 set-date yankees "7/4/27"
-    python3 set-date all "7/4/27"      # all 30
-    python3 set-date                   # asks you instead
-    python3 set-date --color yankees "7/4/27"   # full-color logo
+    python3 set-date yankee-stadium "7/4/27"
+    python3 set-date all "7/4/27"               # all 31
+    python3 set-date                            # asks you instead
+    python3 set-date --color yankee-stadium "7/4/27"   # full-color logo
 
 The new file is saved in the team's folder, for example
-`new-york-yankees-yankee-stadium/ornament-7-4-27.3mf`. Type any part of a folder name that matches only one team:
-`sox` matches two, so use `red-sox` or `white-sox`.
+`new-york-yankees-yankee-stadium/ornament-7-4-27.3mf`. Type any part of a folder name that matches only one ballpark:
+`sox` or `yankees` matches two, so use `red-sox` or `white-sox` (or `yankee-stadium` or `steinbrenner`).
 
 ## Printing
 
