@@ -1,6 +1,7 @@
 # dated copies made by set-date (rebuild any time)
 */ornament-*.3mf
 !*/ornament-color.3mf
+!*/ornament-flush-color.3mf
 *.bak
 *.lock
 __pycache__/
