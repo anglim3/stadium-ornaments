@@ -8,3 +8,12 @@ __pycache__/
 obs/
 .cloudflare/
 
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+.wrangler/
+node_modules/
+.DS_Store
+*.pem
+*.key
