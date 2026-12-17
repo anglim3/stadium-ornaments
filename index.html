@@ -22,7 +22,13 @@
   canvas { display: block; width: 100%; margin-top: 1rem; }
   #message { min-height: 1.5em; color: #dc2626; }
   small { display: block; margin-top: 2rem; opacity: .7; }
-  .suggest { margin: .4rem 0 0; font-size: .9rem; }
+  button.link { width: auto; margin: .4rem 0 0; padding: 0; border: 0; background: none; color: LinkText; font-size: .9rem; font-weight: 500; text-decoration: underline; }
+  dialog { width: min(30rem, calc(100% - 2rem)); padding: 1.25rem; border: 1px solid #8888; border-radius: .75rem; }
+  dialog h2 { font-size: 1.25rem; margin: 0 0 .25rem; }
+  dialog textarea { font: inherit; width: 100%; box-sizing: border-box; padding: .65rem; border-radius: .5rem; border: 1px solid #8888; resize: vertical; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .actions button.secondary { background: transparent; color: inherit; border: 1px solid #8888; font-weight: 500; }
+  .hp { position: absolute; left: -9999px; }
 </style>
 </head>
 <body>
@@ -31,7 +37,7 @@
 
 <label for="team">Ballpark</label>
 <select id="team"></select>
-<p class="suggest">Missing a ballpark? <a href="https://github.com/anglim3/stadium-ornaments/issues/new?template=stadium-suggestion.yml" target="_blank" rel="noopener">Suggest a stadium</a> (opens GitHub).</p>
+<button id="suggest-open" class="link" type="button">Suggest a stadium</button>
 <label for="date">Your date</label>
 <input id="date" maxlength="30" placeholder="7/4/27" autocomplete="off">
 <label>Print style</label>
@@ -45,7 +51,27 @@
 <p id="message" role="status"></p>
 <button id="download" disabled>Download 3D print file (.3mf)</button>
 
-<small>Nothing you type leaves your device. Unofficial fan project, not affiliated with or endorsed by Major League
+<dialog id="suggest-dialog" aria-labelledby="suggest-title">
+<form id="suggest-form">
+  <h2 id="suggest-title">Suggest a stadium</h2>
+  <label for="s-stadium">Stadium name</label>
+  <input id="s-stadium" name="stadium" maxlength="100" required autocomplete="off">
+  <label for="s-team">Team or league (optional)</label>
+  <input id="s-team" name="team" maxlength="100" autocomplete="off">
+  <label for="s-location">City and state or country (optional)</label>
+  <input id="s-location" name="location" maxlength="100" autocomplete="off">
+  <label for="s-note">Anything else? (optional)</label>
+  <textarea id="s-note" name="note" maxlength="1000" rows="3"></textarea>
+  <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <p id="s-message" role="status"></p>
+  <div class="actions">
+    <button id="s-close" class="secondary" type="button">Cancel</button>
+    <button id="s-send" type="submit">Send suggestion</button>
+  </div>
+</form>
+</dialog>
+
+<small>The date you type never leaves your device. Unofficial fan project, not affiliated with or endorsed by Major League
 Baseball or its clubs. <a href="https://github.com/anglim3/stadium-ornaments">Files and printing notes</a></small>
 
 <script type="module">
@@ -128,6 +154,30 @@ $("download").onclick = async () => {
   a.download = `${$("team").value}-${made.text.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "date"}${suffix}.3mf`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+};
+
+const SUGGEST_URL = "https://stadium-ornaments-suggest.janglim.cloud/";
+const suggest = { dialog: $("suggest-dialog"), form: $("suggest-form"), message: $("s-message"), send: $("s-send"), close: $("s-close") };
+const resetSuggest = () => {
+  suggest.form.reset(); suggest.message.textContent = ""; suggest.message.style.color = "";
+  suggest.send.hidden = false; suggest.send.disabled = false; suggest.close.textContent = "Cancel";
+};
+$("suggest-open").onclick = () => { resetSuggest(); suggest.dialog.showModal(); $("s-stadium").focus(); };
+suggest.close.onclick = () => suggest.dialog.close();
+suggest.form.onsubmit = async e => {
+  e.preventDefault();
+  suggest.send.disabled = true; suggest.message.style.color = ""; suggest.message.textContent = "Sending...";
+  try {
+    const res = await fetch(SUGGEST_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.fromEntries(new FormData(suggest.form))) });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(out.error || "failed");
+    suggest.message.textContent = "Thank you! Your suggestion was sent.";
+    suggest.send.hidden = true; suggest.close.textContent = "Close";
+  } catch (err) {
+    suggest.message.style.color = "#dc2626";
+    suggest.message.textContent = err.message && err.message !== "failed" && err.message !== "Failed to fetch" ? err.message : "Could not send. Please try again.";
+    suggest.send.disabled = false;
+  }
 };
 
 try {

@@ -1,0 +1,9 @@
+{
+  "name": "stadium-ornaments-suggest",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-13",
+  "workers_dev": false,
+  "routes": [{ "pattern": "stadium-ornaments-suggest.janglim.cloud", "custom_domain": true }],
+  "vars": { "REPO": "anglim3/stadium-ornaments" },
+  "observability": { "enabled": true }
+}

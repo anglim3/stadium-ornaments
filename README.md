@@ -20,13 +20,6 @@ the shape of the field, the team logo and a date of your choice: a first game, a
 There is nothing to install, and what you type stays on your device. No 3D printer? Send the downloaded file to a
 friend or a print shop that has one.
 
-## Suggest a stadium
-
-Missing a ballpark? Use the **Suggest a stadium** link on the ornament maker, or
-[open the form directly](https://github.com/anglim3/stadium-ornaments/issues/new?template=stadium-suggestion.yml).
-It creates a GitHub issue, so you need a free GitHub account. Only the stadium name is required; a link to a field
-drawing or the outfield distances helps most.
-
 ## Optional: make files from a terminal
 
 Useful for making one date for all 31 ballparks at once. It needs [Python 3](https://www.python.org/downloads/) and
