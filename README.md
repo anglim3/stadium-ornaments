@@ -48,8 +48,8 @@ There are two versions of every ornament:
   the rim, field and lettering share filament 2. Load your closest colors in that order, or reassign the parts in your
   slicer.
 
-- Size: 80 mm across (87.5 mm including the loop), 4.2 mm thick
-- The raised details stand 1.2 mm above the disc, and the flat back goes on the bed
+- Size: 80 mm across (87.5 mm including the loop), 4.2 mm thick, with raised details standing 1.2 mm above the disc
+- **Recommended orientation:** print face down (flip the ornament 180° in your slicer so the front faces the build plate)
 - Some logos and lettering are fine detail: check the slicer preview before printing
 
 These designs have been checked in software but not yet test-printed.
