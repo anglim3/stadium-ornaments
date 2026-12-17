@@ -17,6 +17,7 @@ Live at https://stadium-ornaments.janglim.cloud (Cloudflare Workers Static Asset
 | `web/glyphs.json` | Pre-triangulated letters: advance `a`, vertices `v`, triangles `t`, outline edges `e`, in capital heights |
 | `web/teams.json` | The dropdown list |
 | `set-date`, `.tool/merge3mf.py`, `.tool/flushdate.py` | Command-line route (Python 3 standard library; raised mode uses `solidcraft-cli`, `--flush` uses `web/glyphs.json`) |
+| `suggest/` | Separate Worker behind the page's "Suggest a stadium" form: it turns each submission into an issue titled "Stadium suggestion: ...". Deploy with `npx wrangler deploy` from this folder; the GitHub token is its `GITHUB_TOKEN` secret |
 | `overview.png` | Preview of all 31, used in the README |
 | `cloudflare.config.ts`, `.assetsignore` | Cloudflare Workers Static Assets config and asset filter (`cf deploy .`) |
 
