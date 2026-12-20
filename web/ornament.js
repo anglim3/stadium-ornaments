@@ -82,10 +82,18 @@ export function dateMesh(glyphs, raw) {
 
 const dateObject = /(<object id="\d+" type="model" name="VisitDate"[^>]*>)[\s\S]*?(<\/object>)/;
 const baseObject = /(<object id="\d+" type="model" name="Base"[^>]*>)([\s\S]*?)(<\/object>)/;
+const partObjectTag = /<object id="(\d+)" type="model" name="([^"]+)"([^>]*)>/g;
 const dateBandMeta = /<!--FLUSH_DATE_BAND:([0-9,]+)-->/;
 const DATE_VERTS_MARKER = "<!--FLUSH_DATE_VERTS-->";
 const DATE_TRIS_MARKER = "<!--FLUSH_DATE_TRIS-->";
 const INLAY_Z = 0.8;
+
+const xmlEscape = s => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+export function normalizeHex(color) {
+  const s = String(color || "").trim();
+  return /^#?[0-9a-f]{6}$/i.test(s) ? "#" + s.replace(/^#/, "").toUpperCase() : null;
+}
 
 const cross2 = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
 const ptInTri = (p, a, b, c) => cross2(a, b, p) >= -1e-11 && cross2(b, c, p) >= -1e-11 && cross2(c, a, p) >= -1e-11;
@@ -270,9 +278,76 @@ export function withFlushDate(model, made) {
     .replace(dateObject, (_, open, close) => open + newVisit + close);
 }
 
-export async function makeFile(template, meshOrMade) {
+export function withColors(model, colorMap) {
+  const lookup = name => normalizeHex(colorMap instanceof Map ? colorMap.get(name) : colorMap?.[name]);
+  const existingMats = [...model.matchAll(/<base name="[^"]*" displaycolor="([^"]+)"/g)].map(m => normalizeHex(m[1]));
+  const rawParts = [...model.matchAll(partObjectTag)]
+    .filter(([, , name]) => name !== "Ornament")
+    .map(([, id, name, attrs]) => {
+      const pi = attrs.match(/\bpindex="(\d+)"/);
+      const fallback = (pi && existingMats[+pi]) || (name === "Base" ? "#E7E2D8" : "#14233F");
+      return { id, name, color: lookup(name) || fallback };
+    });
+  if (!rawParts.length) throw new Error("this file has no printable parts");
+
+  const palette = [];
+  const addColor = c => { if (!palette.includes(c)) palette.push(c); return palette.indexOf(c); };
+  for (const preferred of ["Base", "Rim"]) {
+    const p = rawParts.find(x => x.name === preferred);
+    if (p) addColor(p.color);
+  }
+  const parts = rawParts.map(p => ({ id: p.id, name: p.name, color: p.color, pindex: addColor(p.color) }));
+  const byId = new Map(parts.map(p => [p.id, p]));
+  const matsXml = '<basematerials id="100">' +
+    palette.map(c => `<base name="${c}" displaycolor="${c}"/>`).join("") +
+    "</basematerials>";
+
+  let out = model.replace(partObjectTag, (full, id, name, attrs) => {
+    const p = byId.get(id);
+    if (!p) return full;
+    const clean = attrs.replace(/\s+(?:pid|pindex)="[^"]*"/g, "");
+    return `<object id="${id}" type="model" name="${name}"${clean} pid="100" pindex="${p.pindex}">`;
+  });
+  if (/<basematerials[^>]*>[\s\S]*?<\/basematerials>/.test(out)) {
+    out = out.replace(/<basematerials[^>]*>[\s\S]*?<\/basematerials>/, () => matsXml);
+  } else {
+    out = out.replace(/<resources>/, () => "<resources>\n" + matsXml);
+  }
+  const asmMatch = out.match(/<object id="(\d+)" type="model" name="Ornament">/);
+  const assemblyId = asmMatch ? asmMatch[1] : "1";
+  const basePart = parts.find(p => p.name === "Base");
+  return { model: out, palette, parts, assemblyId, baseExtruder: basePart ? basePart.pindex + 1 : 1 };
+}
+
+export function modelSettingsXml(parts, assemblyId = "1", baseExtruder = 1) {
+  return '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    `<config><object id="${xmlEscape(assemblyId)}"><metadata key="name" value="Ornament"/><metadata key="extruder" value="${baseExtruder}"/>` +
+    parts.map(p => `<part id="${xmlEscape(p.id)}" subtype="normal_part"><metadata key="name" value="${xmlEscape(p.name)}"/><metadata key="extruder" value="${p.pindex + 1}"/></part>`).join("") +
+    "</object></config>\n";
+}
+
+export function projectSettingsJson(palette) {
+  const n = palette.length;
+  const flush_volumes_matrix = [];
+  for (let r = 0; r < n; r++)
+    for (let c = 0; c < n; c++) flush_volumes_matrix.push(r === c ? "0" : "280");
+  return JSON.stringify({
+    filament_colour: palette,
+    filament_type: Array(n).fill("PLA"),
+    flush_volumes_matrix,
+    flush_volumes_vector: Array(n * 2).fill("140"),
+  });
+}
+
+export async function makeFile(template, meshOrMade, colorMap = null) {
   const files = await unzip(template), path = "3D/3dmodel.model", model = dec.decode(files.get(path));
-  const updated = meshOrMade.flush ? withFlushDate(model, meshOrMade) : withDate(model, meshOrMade.mesh || meshOrMade);
+  let updated = meshOrMade.flush ? withFlushDate(model, meshOrMade) : withDate(model, meshOrMade.mesh || meshOrMade);
+  if (colorMap) {
+    const colored = withColors(updated, colorMap);
+    updated = colored.model;
+    files.set("Metadata/model_settings.config", enc.encode(modelSettingsXml(colored.parts, colored.assemblyId, colored.baseExtruder)));
+    files.set("Metadata/project_settings.config", enc.encode(projectSettingsJson(colored.palette)));
+  }
   files.set(path, enc.encode(updated));
   files.delete("Metadata/thumbnail.png"); // it would still show the old date
   files.set("_rels/.rels", enc.encode(dec.decode(files.get("_rels/.rels")).replace(/<Relationship [^>]*thumbnail\.png[^>]*\/>/g, "")));
