@@ -29,6 +29,20 @@
   .actions { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
   .actions button.secondary { background: transparent; color: inherit; border: 1px solid #8888; font-weight: 500; }
   .hp { position: absolute; left: -9999px; }
+  .colors-head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; margin: 1rem 0 .4rem; }
+  .colors-head label { margin: 0; }
+  .colors-meta { display: flex; gap: .75rem; align-items: baseline; font-size: .9rem; }
+  .colors-meta span { opacity: .75; }
+  .colors-meta button.link { margin: 0; }
+  .colors-meta button.link:disabled { opacity: .4; cursor: default; text-decoration: none; }
+  .color-list { display: grid; gap: .45rem; }
+  .color-row { display: flex; align-items: center; gap: .65rem; padding: .35rem .55rem; border: 1px solid #8884; border-radius: .5rem; }
+  .color-row input[type="color"] { width: 2.5rem; height: 2rem; padding: .12rem; border-radius: .35rem; cursor: pointer; flex: none; background: transparent; }
+  .color-row .color-label { flex: 1; font-size: .95rem; line-height: 1.25; }
+  .color-row .color-hex { font: .82rem/1 ui-monospace, SFMono-Regular, Menlo, monospace; opacity: .7; }
+  details.parts-details { margin-top: .6rem; }
+  details.parts-details summary { cursor: pointer; font-size: .9rem; opacity: .85; padding: .2rem 0; user-select: none; }
+  details.parts-details .color-list { margin-top: .45rem; }
 </style>
 </head>
 <body>
@@ -48,6 +62,20 @@
 <p id="mode-note">Raised details on top, flat back on the build plate (4.2 mm thick).</p>
 <label class="check"><input id="color" type="checkbox"> Full-color logo (for multi-color printers)</label>
 <canvas id="preview" width="900" height="980" aria-label="Preview of the ornament"></canvas>
+<section id="colors-section" aria-label="Ornament colors" hidden>
+  <div class="colors-head">
+    <label>Colors</label>
+    <div class="colors-meta">
+      <span id="filament-count"></span>
+      <button id="colors-reset" class="link" type="button">Reset colors</button>
+    </div>
+  </div>
+  <div id="color-groups" class="color-list"></div>
+  <details id="parts-details" class="parts-details">
+    <summary>Customize individual parts</summary>
+    <div id="part-colors" class="color-list"></div>
+  </details>
+</section>
 <p id="message" role="status"></p>
 <button id="download" disabled>Download 3D print file (.3mf)</button>
 
@@ -75,17 +103,139 @@
 Baseball or its clubs. <a href="https://github.com/anglim3/stadium-ornaments">Files and printing notes</a></small>
 
 <script type="module">
-import { dateMesh, flushDateMesh, makeFile, topFaces } from "./web/ornament.js";
+import { dateMesh, flushDateMesh, makeFile, normalizeHex, topFaces } from "./web/ornament.js";
 const $ = id => document.getElementById(id);
 const get = async url => { const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r; };
-let glyphs, template, parts, teams, flush = false;
+let glyphs, template, parts, teams, flush = false, lastTeam = "", lastMade = null;
+let defaultColors = new Map(), partColors = new Map();
 const cache = new Map();
+
+const PART_LABELS = {
+  Base: "Base",
+  Rim: "Rim",
+  FieldFence: "Field",
+  Infield: "Infield",
+  StadiumName: "Name",
+  VisitDate: "Date",
+  Logo: "Logo",
+};
+const partLabel = name => PART_LABELS[name] || (name.startsWith("Logo") ? "Logo" : name);
+const partOrder = ["Base", "Rim", "FieldFence", "Infield", "StadiumName", "VisitDate"];
+const sortNames = names => [...names].sort((a, b) => {
+  const ia = partOrder.indexOf(a), ib = partOrder.indexOf(b);
+  if (ia !== -1 && ib !== -1) return ia - ib;
+  if (ia !== -1) return a === "StadiumName" || a === "VisitDate" ? 1 : -1;
+  if (ib !== -1) return b === "StadiumName" || b === "VisitDate" ? -1 : 1;
+  return a.localeCompare(b);
+});
+
+function buildDefaultColors(loadedParts) {
+  const m = new Map();
+  for (const p of loadedParts) m.set(p.name, normalizeHex(p.color) || (p.name === "Base" ? "#E7E2D8" : "#14233F"));
+  m.set("VisitDate", m.get("Rim") || "#14233F");
+  return m;
+}
+
+function activeColorGroups() {
+  const allNames = sortNames(partColors.keys());
+  const byColor = new Map();
+  for (const name of allNames) {
+    const c = partColors.get(name);
+    if (!byColor.has(c)) byColor.set(c, []);
+    byColor.get(c).push(name);
+  }
+  return [...byColor.entries()].map(([color, names]) => ({ color, names }));
+}
+
+function formatGroupLabel(names) {
+  const labels = [];
+  for (const n of names) {
+    const l = partLabel(n);
+    if (!labels.includes(l)) labels.push(l);
+  }
+  return labels.join(", ");
+}
+
+function updateColorsMeta() {
+  const count = new Set(partColors.values()).size;
+  $("filament-count").textContent = `${count} filament${count === 1 ? "" : "s"}`;
+  const changed = [...partColors.entries()].some(([k, v]) => defaultColors.get(k) !== v);
+  $("colors-reset").disabled = !changed;
+}
+
+function makeColorRow(label, color, onInput, onCommit) {
+  const row = document.createElement("div");
+  row.className = "color-row";
+  const picker = document.createElement("input");
+  picker.type = "color";
+  picker.value = color.toLowerCase();
+  picker.setAttribute("aria-label", `${label} color`);
+  const text = document.createElement("span");
+  text.className = "color-label";
+  text.textContent = label;
+  const hex = document.createElement("span");
+  hex.className = "color-hex";
+  hex.textContent = color;
+  picker.oninput = () => {
+    const next = normalizeHex(picker.value);
+    if (!next) return;
+    hex.textContent = next;
+    onInput(next);
+    updateColorsMeta();
+    draw(lastMade);
+  };
+  picker.onchange = () => {
+    const next = normalizeHex(picker.value);
+    if (!next) return;
+    onInput(next);
+    onCommit();
+  };
+  row.append(picker, text, hex);
+  return row;
+}
+
+function renderColorControls(which = "both") {
+  $("colors-section").hidden = !parts;
+  if (!parts) return;
+  if (which === "both" || which === "groups") {
+    const container = $("color-groups");
+    container.textContent = "";
+    for (const g of activeColorGroups()) {
+      container.append(makeColorRow(
+        formatGroupLabel(g.names),
+        g.color,
+        next => { for (const n of g.names) partColors.set(n, next); },
+        () => renderColorControls("both"),
+      ));
+    }
+  }
+  if (which === "both" || which === "parts") {
+    const container = $("part-colors");
+    container.textContent = "";
+    const detailLabel = name => {
+      if (name === "FieldFence") return "Field outline";
+      if (name === "StadiumName") return "Stadium name";
+      if (name === "VisitDate") return "Date";
+      return name;
+    };
+    for (const name of sortNames(partColors.keys())) {
+      container.append(makeColorRow(
+        detailLabel(name),
+        partColors.get(name),
+        next => { partColors.set(name, next); },
+        () => renderColorControls("groups"),
+      ));
+    }
+  }
+  updateColorsMeta();
+}
 
 function templatePath(dir, color, isFlush) {
   return isFlush ? `${dir}/ornament-flush-color.3mf` : `${dir}/ornament${color ? "-color" : ""}.3mf`;
 }
 
 function draw(made) {
+  if (!parts) return;
   const c = $("preview"), g = c.getContext("2d"), k = c.width / 84;
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
   g.setTransform(k, 0, 0, -k, c.width / 2, 48.5 * k);
@@ -94,14 +244,14 @@ function draw(made) {
     for (const [a, b, d] of tris) { g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(d[0], d[1]); g.closePath(); }
     g.fillStyle = g.strokeStyle = color; g.lineWidth = 0.05; g.fill(); g.stroke();
   };
-  for (const p of parts) fill(p.tris, p.color || (p.name === "Base" ? "#e7e2d8" : "#14233f"));
-  const trim = parts.find(p => p.name === "Rim")?.color || "#14233f";
+  for (const p of parts) fill(p.tris, partColors.get(p.name) || p.color || (p.name === "Base" ? "#e7e2d8" : "#14233f"));
+  const dateColor = partColors.get("VisitDate") || partColors.get("Rim") || "#14233f";
   if (made?.mesh) {
     const tris = made.mesh.T.map(t => t.map(i => made.mesh.V[i]));
     const face = flush
       ? tris.filter(t => t.every(v => v[2] < 1e-3)).map(t => t.map(v => [-v[0], v[1], v[2]]))
       : tris.filter(t => t.every(v => v[2] > 4));
-    fill(face, trim);
+    fill(face, dateColor);
   }
 }
 
@@ -112,10 +262,10 @@ function makeDate(raw) {
 function update() {
   if (!parts) return;
   const typed = $("date").value;
-  const made = makeDate(typed || "00/00/00");
-  draw(made);
-  $("message").textContent = typed && made.error ? made.error : "";
-  $("download").disabled = !typed.trim() || !made.mesh;
+  lastMade = makeDate(typed || "00/00/00");
+  draw(lastMade);
+  $("message").textContent = typed && lastMade.error ? lastMade.error : "";
+  $("download").disabled = !typed.trim() || !lastMade.mesh;
 }
 
 function setFlush(next) {
@@ -133,7 +283,7 @@ function setFlush(next) {
 
 async function pick() {
   const dir = $("team").value, isFlush = flush, path = templatePath(dir, $("color").checked, isFlush);
-  parts = null; $("download").disabled = true; $("message").textContent = "";
+  parts = null; $("colors-section").hidden = true; $("download").disabled = true; $("message").textContent = "";
   try {
     if (!cache.has(path)) {
       const file = await (await get(path)).arrayBuffer();
@@ -141,15 +291,35 @@ async function pick() {
     }
     if (path !== templatePath($("team").value, $("color").checked, flush)) return;
     ({ file: template, parts } = cache.get(path));
+    const prevDefaults = defaultColors;
+    defaultColors = buildDefaultColors(parts);
+    const nextColors = new Map(defaultColors);
+    if (dir === lastTeam) {
+      for (const name of nextColors.keys()) {
+        if (partColors.has(name) && partColors.get(name) !== prevDefaults.get(name)) {
+          nextColors.set(name, partColors.get(name));
+        }
+      }
+    }
+    partColors = nextColors;
+    lastTeam = dir;
+    renderColorControls("both");
     update();
   } catch (e) { $("message").textContent = "Could not load that ballpark. Please try again."; console.error(e); }
 }
+
+$("colors-reset").onclick = () => {
+  if (!parts) return;
+  partColors = new Map(defaultColors);
+  renderColorControls("both");
+  draw(lastMade);
+};
 
 $("download").onclick = async () => {
   const made = makeDate($("date").value);
   if (!made.mesh) return;
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(await makeFile(template, made));
+  a.href = URL.createObjectURL(await makeFile(template, made, partColors));
   const suffix = flush ? "-flush-color" : ($("color").checked ? "-color" : "");
   a.download = `${$("team").value}-${made.text.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "date"}${suffix}.3mf`;
   a.click();
